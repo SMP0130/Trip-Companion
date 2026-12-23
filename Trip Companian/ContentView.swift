@@ -16,6 +16,19 @@ struct ContentView: View {
             Text("Hello, world!")
         }
         .padding()
+        .task {
+            do {
+                let service = APIService()
+                let dubai = try await service.fetchWeather(latitude: 13.41, longitude: 52.52)
+                print("Dubai:", dubai.time)
+                
+
+                let nonsense = try await service.fetchCities(cityName: "xqzw")
+                print("Nonsense count:", nonsense.count)
+            } catch {
+                print("Error:", error)
+            }
+        }
     }
 }
 

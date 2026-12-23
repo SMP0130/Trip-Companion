@@ -11,20 +11,20 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "Trip Companian", "target-membership": [ "Trip Companian" ] },
+    { "kind": "folder", "path": "Trip Companian", "target-membership": [ "Trip Companion" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/Trip Companian.app", "id": "85D0971B30D697580050115B", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Trip Companion.app", "id": "85D0971B30D697580050115B", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "Trip Companian",
+      "name": "Trip Companion",
       "id": "85D0971A30D697580050115B",
-      "product": "Products/Trip Companian.app",
+      "product": "Products/Trip Companion.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
