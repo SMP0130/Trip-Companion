@@ -24,62 +24,67 @@ struct TripListView: View {
                 
                 
                 VStack {
-                    List{
-                        ForEach(trips){trip in
-                            NavigationLink {
-                                TripDetailView(trip: trip)
+                    if trips.isEmpty{
+                        ContentUnavailableView("No trips yet", systemImage: "airplane.departure",description: Text("Tap + to add your first trip"))
+                    }
+                    else {
+                        List{
+                            ForEach(trips){trip in
+                                NavigationLink {
+                                    TripDetailView(trip: trip)
                                     
-                            }label: {
-                                HStack {
-                                    
-                                    
-                                    
-                                    
-                                    VStack(alignment: .leading) {
-                                        Text(trip.destination)
-                                            .bold()
-                                            .font(.title2)
-                                        HStack {
-                                            if trip.startDate <= trip.endDate {
-                                                Text((trip.startDate..<trip.endDate).formatted(.interval.day().month(.abbreviated)))
+                                }label: {
+                                    HStack {
+                                        
+                                        
+                                        
+                                        
+                                        VStack(alignment: .leading) {
+                                            Text(trip.destination)
+                                                .bold()
+                                                .font(.title2)
+                                            HStack {
+                                                if trip.startDate <= trip.endDate {
+                                                    Text((trip.startDate..<trip.endDate).formatted(.interval.day().month(.abbreviated)))
+                                                }
+                                                Text("*")
+                                                Text(trip.countdownText)
                                             }
-                                            Text("*")
-                                            Text(trip.countdownText)
+                                            
+                                            Text(trip.budget,format: .currency(code: "INR"))
                                         }
                                         
-                                        Text(trip.budget,format: .currency(code: "INR"))
-                                    }
-                                    
-                                    Spacer()
-                                    
-                                    ZStack{
-                                        Circle()
-                                            .stroke(.gray.opacity(0.2),lineWidth: 6)
+                                        Spacer()
                                         
-                                        Circle()
-                                            .trim(from: 0, to: trip.progress)
-                                            .stroke(trip.isOverBudget ? .red : .blue,style: StrokeStyle(lineWidth: 6,lineCap: .square))
-                                            .rotationEffect(.degrees(-90))
-                                        
-                                        Text("\(Int(trip.progress * 100))%")
+                                        ZStack{
+                                            Circle()
+                                                .stroke(.gray.opacity(0.2),lineWidth: 6)
+                                            
+                                            Circle()
+                                                .trim(from: 0, to: trip.progress)
+                                                .stroke(trip.isOverBudget ? .red : .blue,style: StrokeStyle(lineWidth: 6,lineCap: .square))
+                                                .rotationEffect(.degrees(-90))
+                                            
+                                            Text("\(Int(trip.progress * 100))%")
                                                 .font(.caption2.bold())
+                                        }
+                                        .frame(width: 50,height: 50)
                                     }
-                                    .frame(width: 50,height: 50)
                                 }
+                                .listRowSeparator(.visible)
+                                .listRowSeparatorTint(.gray.opacity(0.5))
+                                .alignmentGuide(.listRowSeparatorLeading) { _ in 0}
                             }
-                            .listRowSeparator(.visible)
-                            .listRowSeparatorTint(.gray.opacity(0.5))
-                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0}
+                            .onDelete(perform: deleteTrip)
+                            
                         }
-                        .onDelete(perform: deleteTrip)
+                        .scrollContentBackground(.hidden)
                         
-                    }
-                    .scrollContentBackground(.hidden)
-                    
-                    Text("Swipe left to delete")
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                }
+                        Text("Swipe left to delete")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        
+                    }                }
             }
                 
                 .navigationTitle("My Trips")

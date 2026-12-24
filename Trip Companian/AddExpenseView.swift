@@ -103,7 +103,7 @@ struct AddExpenseView: View {
                     
                     Button{
                         saveExpense()
-                        dismiss()
+                        
                     }label: {
                         Text("Save Expense")
                             .frame(maxWidth: .infinity)
@@ -125,12 +125,7 @@ struct AddExpenseView: View {
             .containerBackground(.clear, for: .navigation)
         }
         .task(id: selectedCurrency) {
-            do {
-                let response = try await APIService().fetchConvertedAmount(currency: selectedCurrency)
-                rate = response
-            }catch{
-                errorMessage = "Couldn't get the converted amount"
-            }
+            await loadRate()
         }
         .overlay {
             if let error = errorMessage{
@@ -147,6 +142,11 @@ struct AddExpenseView: View {
                         
                         Button{
                             errorMessage = nil
+                            Task{
+                                await loadRate()
+                                
+                            }
+                            
                         }label: {
                             Text("Retry")
                                 .frame(maxWidth: .infinity)
@@ -163,13 +163,31 @@ struct AddExpenseView: View {
             }
         }
     }
+    func loadRate() async{
+        
+        rate = nil
+        
+        do {
+            let response = try await APIService().fetchConvertedAmount(currency: selectedCurrency)
+            rate = response
+        }catch{
+            errorMessage = "Couldn't get the converted amount"
+        }
+    }
     
     func saveExpense(){
         
-        if let expenseAmount = amount, let convertedAmount = inrAmount{
+        if let expenseAmount = amount,expenseAmount > 0{
+            
+            if let convertedAmount = inrAmount{
+                
             let expenseModel = ExpenseModel(amount: expenseAmount, currency: selectedCurrency, inrAmount: convertedAmount, category: selectedCategory)
             
             trip.expenses.append(expenseModel)
+            dismiss()
+            }else{
+                errorMessage = "Exchange rate not loaded yet"
+            }
             
             
         }else{

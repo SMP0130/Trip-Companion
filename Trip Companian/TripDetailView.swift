@@ -13,6 +13,7 @@ struct TripDetailView: View {
     @State var weatherReport : DailyWeather?
     @State var errorMessage : String?
     @State private var showSheet = false
+    @Environment(\.modelContext)private var modelContext
     var body: some View {
             ZStack(alignment: .top){
                 
@@ -50,7 +51,7 @@ struct TripDetailView: View {
                             }
                         }
                         else{
-                            if let error = errorMessage {
+                            if errorMessage != nil {
                                 VStack{
                                     Text("Couldn't load weather")
                                     Button("Retry"){
@@ -118,41 +119,62 @@ struct TripDetailView: View {
                         }
                         
                         VStack(spacing: 0 ) {
-                            ForEach(trip.expenses){expense in
-                                HStack {
-                                    Text(expense.category.rawValue.capitalized)
-                                        .foregroundStyle(.white)
+                            if trip.expenses.isEmpty{
+                                VStack(alignment: .center){
+                                    Text("No expense yet. Press + to add one")
+                                        .foregroundStyle(.black)
                                         .bold()
-                                        .padding(.vertical)
-                                        .frame(width: 100)
-                                        .background(Color(red: 0.12, green: 0.18, blue: 0.38).opacity(0.9))
-                                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    Spacer()
-                                    VStack(alignment: .trailing){
-                                        Text("-\(expense.inrAmount,format: .currency(code: "INR"))")
-                                            .bold()
-                                            .font(.title3)
-                                            .foregroundStyle(.red.opacity(0.8))
-                                        Text("\(expense.currency.rawValue) \(String(format: "%.2f",expense.amount))")
-                                            .font(.caption)
-                                            .bold()
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .padding()
+                                        .padding()
                                 }
-                                .padding(.leading)
-                                if expense.id != trip.expenses.last?.id {
-                                    Rectangle()
-                                           .fill(.gray.opacity(0.5))
-                                           .frame(height: 1)
-                                           .padding(.horizontal)         // inset so it doesn't touch the card edges
-                                        }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                
+                                .background(.white,in: RoundedRectangle(cornerRadius: 12))
+                                .padding()
                             }
-                           
+                            else {
+                                VStack {
+                                    ForEach(trip.expenses){expense in
+                                        HStack {
+                                            Text(expense.category.rawValue.capitalized)
+                                                .foregroundStyle(.white)
+                                                .bold()
+                                                .padding(.vertical)
+                                                .frame(width: 100)
+                                                .background(Color(red: 0.12, green: 0.18, blue: 0.38).opacity(0.9))
+                                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                            Spacer()
+                                            VStack(alignment: .trailing){
+                                                Text("-\(expense.inrAmount,format: .currency(code: "INR"))")
+                                                    .bold()
+                                                    .font(.title3)
+                                                    .foregroundStyle(.red.opacity(0.8))
+                                                Text("\(expense.currency.rawValue) \(String(format: "%.2f",expense.amount))")
+                                                    .font(.caption)
+                                                    .bold()
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                            .padding()
+                                        }
+                                        .contextMenu{
+                                            Button("Delete",systemImage: "trash",role: .destructive){
+                                                trip.expenses.removeAll { $0.id == expense.id } 
+                                                modelContext.delete(expense)
+                                            }
+                                        }
+                                        .padding(.leading)
+                                        if expense.id != trip.expenses.last?.id {
+                                            Rectangle()
+                                                .fill(.gray.opacity(0.5))
+                                                .frame(height: 1)
+                                                .padding(.horizontal)         // inset so it doesn't touch the card edges
+                                        }
+                                    }
+                                }
+                                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                                .padding(.horizontal)
+                            }
                             
                         }
-                        .background(.white, in: RoundedRectangle(cornerRadius: 16))
-                        .padding(.horizontal)
                     }
                 }
             }
@@ -172,7 +194,6 @@ struct TripDetailView: View {
                     
             }
     }
-        
 }
 
 #Preview {
@@ -182,9 +203,7 @@ struct TripDetailView: View {
     )
     let trip = Trip.samples[0]               // Dubai
     container.mainContext.insert(trip)
-    for expense in ExpenseModel.samples {    // attach sample expenses to Dubai
-        trip.expenses.append(expense)
-    }
+    //
 
     return NavigationStack {                 // so the title and back button show
         TripDetailView(trip: trip)
